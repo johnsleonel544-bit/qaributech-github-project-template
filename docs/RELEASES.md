@@ -1,6 +1,6 @@
 # Release Management
 
-This project supports automated and manual releases. Adapt the workflow to the application's actual build system before enabling automated publishing.
+This template supports manual GitHub Releases and tag- or manually-triggered release automation.
 
 ## Versioning
 
@@ -14,28 +14,49 @@ Examples: `1.0.0`, `1.1.0`, `1.1.1`, `2.0.0`.
 
 ## Automated Releases
 
-The included GitHub Actions release workflow is a Node.js web-app starter. It expects a package lockfile, a working `npm run build` script, and a `dist/` output directory. It is not universal.
+The workflow at `.github/workflows/release.yml`:
 
-For Android, desktop, mobile, or other stacks, adapt the workflow to build and package the actual project outputs (such as APK, AAB, EXE, MSI, ZIP, AppImage, or DEB). Never publish placeholder or untested files.
+- Runs when a `vX.Y.Z`-style version tag is pushed.
+- Can also be started from **Actions → Build and Publish Release → Run workflow**.
+- Optionally runs `scripts/release-build.sh` when that script exists.
+- Collects supported release files from `release-assets/`, `dist/`, `out/`, and common Android release output folders.
+- Generates `SHA256SUMS.txt`.
+- Publishes the files as a GitHub Release.
 
-## Creating a Release
+It does not magically compile every application or cross-build Windows and Android binaries on its own. Configure a project-specific build script or supply already-built and tested assets in `release-assets/`. Review the workflow before enabling it on a production project.
 
-After configuring and testing the workflow, create and push a version tag:
+## Supported Release Asset Types
+
+The workflow collects APK, AAB, EXE, MSI, ZIP, AppImage, DEB, DMG, and TAR.GZ files. Only publish assets that have actually been built and tested.
+
+## Tag-triggered Release
+
+After configuring the build and verifying the assets, create and push a version tag:
 
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-## Manual Releases
+## Manual Workflow Release
 
-1. Open the repository.
-2. Select **Releases**.
-3. Choose **Draft a new release**.
-4. Select or create a version tag.
-5. Write release notes.
-6. Upload tested build files.
-7. Publish the release.
+1. Open the repository's **Actions** tab.
+2. Select **Build and Publish Release**.
+3. Choose **Run workflow**.
+4. Enter a version such as `v1.0.0`.
+5. Start the workflow and inspect its logs.
+6. Verify the published assets and checksums.
+
+## Manual GitHub Release
+
+You can also publish without Actions:
+
+1. Open **Releases**.
+2. Choose **Draft a new release**.
+3. Select or create a version tag.
+4. Write release notes.
+5. Upload tested build files.
+6. Publish the release.
 
 ## Release Notes
 
