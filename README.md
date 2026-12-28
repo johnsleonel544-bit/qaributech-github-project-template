@@ -42,6 +42,7 @@ List the frameworks, languages, services and tools used.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Release Guide](docs/RELEASES.md)
 - [README Guide](docs/README-GUIDE.md)
+- [Template Setup Guide](docs/TEMPLATE-SETUP.md)
 
 ## Roadmap
 
