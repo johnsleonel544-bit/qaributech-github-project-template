@@ -1,0 +1,71 @@
+# Release Management
+
+This project supports automated and manual releases.
+
+## Versioning
+
+Follow Semantic Versioning:
+
+- MAJOR: Breaking changes.
+- MINOR: New backwards-compatible features.
+- PATCH: Backwards-compatible fixes.
+
+Example:
+
+1.0.0
+1.1.0
+1.1.1
+2.0.0
+
+## Automated Releases
+
+The GitHub Actions release workflow supports:
+
+- Version tags.
+- Manual workflow dispatch.
+- Build artifact packaging.
+- SHA256 checksums.
+- GitHub Release publication.
+
+## Creating a Release
+
+Create and push a version tag:
+
+git tag v1.0.0
+git push origin v1.0.0
+
+## Manual Releases
+
+1. Open the repository.
+2. Select Releases.
+3. Choose Draft a new release.
+4. Select or create a version tag.
+5. Write release notes.
+6. Upload tested build files.
+7. Publish the release.
+
+## Release Assets
+
+Depending on the application, assets may include:
+
+- APK
+- AAB
+- EXE
+- MSI
+- ZIP
+- AppImage
+- DEB
+- Source archives
+
+Only upload files that have actually been built and tested.
+
+## Release Notes
+
+Include:
+
+- What's new.
+- Improvements.
+- Bug fixes.
+- Known issues.
+- Installation instructions.
+- Upgrade instructions.
