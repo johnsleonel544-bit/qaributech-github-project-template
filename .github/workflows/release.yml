@@ -4,59 +4,89 @@ on:
   push:
     tags:
       - "v*.*.*"
-
   workflow_dispatch:
     inputs:
       version:
-        description: Release version, e.g. v1.0.0
+        description: Release version, for example v1.0.0
         required: true
         type: string
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
-    name: Build and Publish
+    name: Package and publish
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build application
-        run: npm run build
-
-      - name: Prepare release files
-        run: |
-          test -d dist
-          mkdir -p release
-          zip -r release/application.zip dist
-          sha256sum release/application.zip > release/SHA256SUMS.txt
-
-      - name: Determine release version
+      - name: Determine release tag
         id: version
+        shell: bash
         run: |
           if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-            echo "tag=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+            tag="${{ inputs.version }}"
           else
-            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            tag="${GITHUB_REF_NAME}"
           fi
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Version must look like v1.2.3 (optional prerelease suffix allowed)."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Run optional project release build
+        shell: bash
+        run: |
+          if [ -x scripts/release-build.sh ]; then
+            scripts/release-build.sh
+          elif [ -f scripts/release-build.sh ]; then
+            chmod +x scripts/release-build.sh
+            scripts/release-build.sh
+          else
+            echo "No scripts/release-build.sh found. Assuming release assets have already been built or committed."
+          fi
+
+      - name: Collect release assets and checksums
+        shell: bash
+        run: |
+          mkdir -p release
+          # Preferred: place explicitly selected, tested files in release-assets/.
+          if [ -d release-assets ]; then
+            find release-assets -maxdepth 2 -type f -print0 | while IFS= read -r -d '' file; do
+              cp "$file" release/
+            done
+          fi
+          # Also collect common build outputs from supported app platforms.
+          for folder in dist out build/outputs/apk/release build/outputs/bundle/release; do
+            if [ -d "$folder" ]; then
+              find "$folder" -type f \( \
+                -iname '*.apk' -o -iname '*.aab' -o -iname '*.exe' -o \
+                -iname '*.msi' -o -iname '*.zip' -o -iname '*.appimage' -o \
+                -iname '*.deb' -o -iname '*.dmg' -o -iname '*.tar.gz' \
+              \) -print0 | while IFS= read -r -d '' file; do
+                cp "$file" release/
+              done
+            fi
+          done
+          if ! find release -maxdepth 1 -type f | grep -q .; then
+            echo "::error::No release assets found. Build your app or place tested APK/AAB/EXE/MSI/ZIP files in release-assets/."
+            exit 1
+          fi
+          (cd release && sha256sum * > SHA256SUMS.txt)
+          echo "Release files:"
+          ls -lh release/
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${{ steps.version.outputs.tag }}" \
-            release/application.zip \
-            release/SHA256SUMS.txt \
+          gh release create "${{ steps.version.outputs.tag }}" release/* \
             --title "${{ steps.version.outputs.tag }}" \
             --generate-notes
