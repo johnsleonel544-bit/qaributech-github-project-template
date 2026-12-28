@@ -1,0 +1,44 @@
+name: Bug Report
+description: Report a reproducible problem.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug description
+      description: Explain the problem.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the application
+        2. Navigate to...
+        3. Observe the problem
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Application version
+
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system or device
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
