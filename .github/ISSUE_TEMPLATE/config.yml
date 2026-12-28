@@ -1,0 +1,10 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Documentation
+    url: https://github.com/OWNER/REPOSITORY
+    about: Read the project documentation.
+
+  - name: Support
+    url: https://github.com/OWNER/REPOSITORY/issues
+    about: Get help with the project.
